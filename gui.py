@@ -5,6 +5,16 @@ from PIL import Image
 import threading
 import time
 import pyautogui
+import sys
+import os
+
+def resource_path(relative_path):
+    """Get absolute path to resource, works for dev and for PyInstaller bundle."""
+    if hasattr(sys, '_MEIPASS'):
+        # Running as bundled executable
+        return os.path.join(sys._MEIPASS, relative_path)
+    # Running in development
+    return os.path.join(os.path.dirname(os.path.abspath(__file__)), relative_path)
 
 # Configuration
 ctk.set_appearance_mode("Dark")
@@ -154,9 +164,9 @@ class AttentionApp(ctk.CTk):
             return
 
         # Load Cascade
-        face_cascade = cv2.CascadeClassifier('haarcascade_frontalface_alt2.xml')
+        face_cascade = cv2.CascadeClassifier(resource_path('haarcascade_frontalface_alt2.xml'))
         if face_cascade.empty():
-            face_cascade = cv2.CascadeClassifier('haarcascade_frontalface_default.xml')
+            face_cascade = cv2.CascadeClassifier(resource_path('haarcascade_frontalface_default.xml'))
 
         # Logic Variables
         last_scan_time = 0

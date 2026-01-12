@@ -3,3 +3,4 @@ pyautogui
 customtkinter
 Pillow
 packaging
+pyinstaller
