@@ -16,6 +16,7 @@ FocusPlay now features a **Modern Minimalist Black Theme** designed for immersio
 ## 🚀 Features
 
 *   **Clean Minimal UI**: A lightweight dashboard with clear status chips for Presence, Media, and Gesture state.
+*   **About Panel**: Built-in **ABOUT** popup with quick feature and usage guidance.
 *   **Presence Detection**: Uses lightweight Computer Vision to detect if you are watching the screen.
 *   **Auto Pause/Resume**: Automatically hits `Spacebar` to pause when you leave and resumes when you return.
 *   **Nod to Scroll**: Nod your head **up then down** to scroll to the next Reel/Short.

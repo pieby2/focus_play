@@ -51,6 +51,7 @@ class AttentionApp(ctk.CTk):
             "gesture": "READY",
             "gesture_color": "gray"
         }
+        self.about_window = None
 
         # UI Components
         self.setup_ui()
@@ -79,6 +80,22 @@ class AttentionApp(ctk.CTk):
             text_color="#8A93A2"
         )
         self.subtitle_label.pack(side="left", padx=(12, 0), pady=(8, 0))
+
+        self.btn_about = ctk.CTkButton(
+            self.header_frame,
+            text="ABOUT",
+            font=("Segoe UI Semibold", 10),
+            fg_color="#141A22",
+            border_width=1,
+            border_color="#273244",
+            text_color="#C9D3E1",
+            hover_color="#1A2432",
+            height=30,
+            width=90,
+            corner_radius=14,
+            command=self.show_about
+        )
+        self.btn_about.pack(side="right", padx=(8, 0), pady=(4, 0))
 
         self.hint_badge = ctk.CTkLabel(
             self.header_frame,
@@ -459,7 +476,87 @@ class AttentionApp(ctk.CTk):
         
         self.after(30, self.update_ui_loop)
 
+    def show_about(self):
+        if self.about_window and self.about_window.winfo_exists():
+            self.about_window.focus()
+            self.about_window.lift()
+            return
+
+        self.about_window = ctk.CTkToplevel(self)
+        self.about_window.title("About FocusPlay")
+        self.about_window.geometry("500x360")
+        self.about_window.resizable(False, False)
+        self.about_window.configure(fg_color="#0E141D")
+        self.about_window.transient(self)
+        self.about_window.protocol("WM_DELETE_WINDOW", self.close_about_window)
+        self.about_window.grab_set()
+
+        card = ctk.CTkFrame(
+            self.about_window,
+            fg_color="#111A24",
+            corner_radius=16,
+            border_width=1,
+            border_color="#1E2A3B"
+        )
+        card.pack(fill="both", expand=True, padx=18, pady=18)
+
+        title = ctk.CTkLabel(
+            card,
+            text="FocusPlay",
+            font=("Segoe UI Semibold", 24),
+            text_color="#F5F7FA"
+        )
+        title.pack(anchor="w", padx=18, pady=(16, 4))
+
+        subtitle = ctk.CTkLabel(
+            card,
+            text="Smart playback control using face presence and head gestures",
+            font=("Segoe UI", 12),
+            text_color="#9AA6B6"
+        )
+        subtitle.pack(anchor="w", padx=18, pady=(0, 12))
+
+        details = (
+            "Features\n"
+            "- Auto pause/resume when you leave or return\n"
+            "- Nod up then down to scroll Shorts/Reels\n"
+            "- Fully local processing (no cloud upload)\n\n"
+            "Tip\n"
+            "Focus your browser/player window so key and scroll actions apply there."
+        )
+
+        body = ctk.CTkLabel(
+            card,
+            text=details,
+            font=("Segoe UI", 12),
+            text_color="#CFD7E3",
+            justify="left",
+            anchor="w",
+            wraplength=440
+        )
+        body.pack(anchor="w", padx=18, pady=(0, 16))
+
+        close_btn = ctk.CTkButton(
+            card,
+            text="CLOSE",
+            font=("Segoe UI Semibold", 11),
+            fg_color="#DDE4EE",
+            text_color="#11151A",
+            hover_color="#C7D0DD",
+            height=34,
+            width=100,
+            corner_radius=16,
+            command=self.close_about_window
+        )
+        close_btn.pack(anchor="e", padx=18, pady=(0, 14))
+
+    def close_about_window(self):
+        if self.about_window and self.about_window.winfo_exists():
+            self.about_window.destroy()
+        self.about_window = None
+
     def on_close(self):
+        self.close_about_window()
         self.stop_camera_thread()
         self.destroy()
 
