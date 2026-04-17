@@ -13,6 +13,26 @@ import subprocess
 import sys
 import os
 
+
+def print_banner(title):
+    print("\n" + "=" * 60)
+    print(title)
+    print("=" * 60)
+
+
+def print_build_result(success, script_dir):
+    if success:
+        print_banner("BUILD SUCCESSFUL!")
+        print(f"\nExecutable location: {os.path.join(script_dir, 'dist', 'FocusPlay', 'FocusPlay.exe')}")
+        print("\nYou can now:")
+        print("1. Navigate to the 'dist/FocusPlay' folder")
+        print("2. Run 'FocusPlay.exe' to start the application")
+        print("3. Zip the entire 'FocusPlay' folder to share with others")
+        return
+
+    print_banner("BUILD FAILED!")
+    print("Please check the error messages above.")
+
 def main():
     # Get the directory where this script is located
     script_dir = os.path.dirname(os.path.abspath(__file__))
@@ -25,12 +45,7 @@ def main():
         '--windowed',  # No console window
         '--noconfirm',  # Overwrite output directory
         '--clean',  # Clean cache before building
-        
-        # Add data files (cascade XML files and logo)
-        f'--add-data=haarcascade_frontalface_alt2.xml;.',
-        f'--add-data=haarcascade_frontalface_default.xml;.',
-        f'--add-data=logo.png;.',
-        
+
         # Hidden imports that PyInstaller might miss
         '--hidden-import=PIL._tkinter_finder',
         '--hidden-import=customtkinter',
@@ -41,29 +56,31 @@ def main():
         # Main entry point
         'gui.py'
     ]
+
+    # Add required and optional data files safely.
+    data_files = [
+        'haarcascade_frontalface_alt2.xml',
+        'haarcascade_frontalface_default.xml',
+    ]
+    optional_data_files = ['logo.png']
+
+    insert_index = 7  # Right after --clean
+    for data_file in data_files + optional_data_files:
+        full_path = os.path.join(script_dir, data_file)
+        if os.path.exists(full_path):
+            cmd.insert(insert_index, f'--add-data={data_file};.')
+            insert_index += 1
     
-    print("=" * 60)
-    print("Building FocusPlay Executable...")
-    print("=" * 60)
+    print_banner("Building FocusPlay Executable...")
     print(f"\nCommand: {' '.join(cmd)}\n")
     
     # Run PyInstaller
     result = subprocess.run(cmd, cwd=script_dir)
     
     if result.returncode == 0:
-        print("\n" + "=" * 60)
-        print("BUILD SUCCESSFUL!")
-        print("=" * 60)
-        print(f"\nExecutable location: {os.path.join(script_dir, 'dist', 'FocusPlay', 'FocusPlay.exe')}")
-        print("\nYou can now:")
-        print("1. Navigate to the 'dist/FocusPlay' folder")
-        print("2. Run 'FocusPlay.exe' to start the application")
-        print("3. Zip the entire 'FocusPlay' folder to share with others")
+        print_build_result(True, script_dir)
     else:
-        print("\n" + "=" * 60)
-        print("BUILD FAILED!")
-        print("=" * 60)
-        print("Please check the error messages above.")
+        print_build_result(False, script_dir)
         sys.exit(1)
 
 if __name__ == '__main__':

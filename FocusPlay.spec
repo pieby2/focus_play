@@ -1,7 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 from PyInstaller.utils.hooks import collect_all
 
-datas = [('haarcascade_frontalface_alt2.xml', '.'), ('haarcascade_frontalface_default.xml', '.'), ('logo.png', '.')]
+datas = [('haarcascade_frontalface_alt2.xml', '.'), ('haarcascade_frontalface_default.xml', '.')]
 binaries = []
 hiddenimports = ['PIL._tkinter_finder', 'customtkinter']
 tmp_ret = collect_all('customtkinter')

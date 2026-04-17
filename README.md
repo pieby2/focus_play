@@ -15,10 +15,28 @@ FocusPlay now features a **Modern Minimalist Black Theme** designed for immersio
 
 ## 🚀 Features
 
+*   **Clean Minimal UI**: A lightweight dashboard with clear status chips for Presence, Media, and Gesture state.
 *   **Presence Detection**: Uses lightweight Computer Vision to detect if you are watching the screen.
 *   **Auto Pause/Resume**: Automatically hits `Spacebar` to pause when you leave and resumes when you return.
+*   **Nod to Scroll**: Nod your head **up then down** to scroll to the next Reel/Short.
 *   **Smart Debounce**: Intelligent buffer of **2.5 seconds** prevents annoying false triggers.
 *   **Privacy First**: All processing runs **locally** on your machine. No video is recorded or sent to the cloud.
+
+## ⬇️ Download From GitHub
+
+1.  Open the repository **Releases** page.
+2.  Download `FocusPlay-Windows.zip` from the latest release.
+3.  Extract the zip and run `FocusPlay.exe`.
+
+### Automated Release Build
+This repository includes a GitHub Actions workflow at `.github/workflows/build-release.yml`.
+
+*   Create and push a tag like `v1.0.0`.
+*   GitHub will build the app and attach `FocusPlay-Windows.zip` to the release.
+
+## 📱 APK Status
+The current app uses `customtkinter` + desktop automation (`pyautogui`), which is desktop-focused.
+Direct Android APK builds are not supported with this stack without a platform migration (for example, Kivy/Flutter + Android-native input handling).
 
 ## 🛠️ Installation
 
@@ -49,10 +67,11 @@ FocusPlay now features a **Modern Minimalist Black Theme** designed for immersio
     *   **Focus** the media player window.
     *   **Look away** or leave your desk -> Media Pauses (after 2.5s).
     *   **Look back** -> Media Resumes.
+    *   While present, do a quick **up-then-down nod** to scroll to the next Reel/Short.
 
 ## ⚙️ Configuration
 *   **Sensitivity**: Optimized using `haarcascade_frontalface_alt2.xml`.
-*   **Performance**: Scans every **1 second** to keep CPU usage negligible.
+*   **Performance**: Scans every **0.25 seconds** for responsive nod detection.
 *   **Resolution**: Downscaled processing for maximum efficiency.
 
 ## 📝 Requirements

@@ -30,13 +30,25 @@ def main():
 
     print("Press 'q' to quit.")
 
-    # Optimization: Scan every 1 second
+    # Optimization: periodic scans instead of every frame
     last_scan_time = 0
-    scan_interval = 1.0  # seconds
+    # Faster scans are needed to capture quick nod gestures.
+    scan_interval = 0.25  # seconds
     
     # State tracking
     is_user_present = False
     last_faces = []
+
+    # Nod gesture (up then down) to trigger scroll down.
+    baseline_face_y = None
+    nod_state = "idle"
+    nod_start_time = 0.0
+    nod_cooldown_until = 0.0
+    NOD_UP_DELTA = 12
+    NOD_DOWN_DELTA = 16
+    NOD_TIMEOUT = 1.0
+    NOD_COOLDOWN = 1.2
+    SCROLL_AMOUNT = 900
     
     # Media Control State
     last_seen_time = time.time()
@@ -71,6 +83,32 @@ def main():
             
             if len(faces) > 0:
                 last_seen_time = current_time
+
+                # Track largest face only for stable gesture movement.
+                fx, fy, fw, fh = max(faces, key=lambda face: face[2] * face[3])
+                face_center_y = fy + (fh / 2.0)
+
+                if baseline_face_y is None:
+                    baseline_face_y = face_center_y
+
+                if nod_state == "idle":
+                    baseline_face_y = (baseline_face_y * 0.9) + (face_center_y * 0.1)
+                    if current_time >= nod_cooldown_until and face_center_y < baseline_face_y - NOD_UP_DELTA:
+                        nod_state = "up_detected"
+                        nod_start_time = current_time
+                elif nod_state == "up_detected":
+                    if current_time - nod_start_time > NOD_TIMEOUT:
+                        nod_state = "idle"
+                    elif face_center_y > baseline_face_y + NOD_DOWN_DELTA:
+                        try:
+                            pyautogui.scroll(-SCROLL_AMOUNT)
+                            print("Nod detected -> Scrolling down")
+                        except Exception as e:
+                            print(f"Failed to scroll: {e}")
+                        nod_state = "idle"
+                        nod_cooldown_until = current_time + NOD_COOLDOWN
+                        baseline_face_y = face_center_y
+
                 if not is_user_present:
                     print("User Present")
                     is_user_present = True
@@ -80,10 +118,9 @@ def main():
                     print("User returned -> RESUMING")
                     pyautogui.press('k')
                     media_state = 'playing'
-            else:
-                if is_user_present:
-                    print("User Absent (Scanning...)")
-                    is_user_present = False
+            elif is_user_present:
+                print("User Absent (Scanning...)")
+                is_user_present = False
 
         # Independent check for absence threshold (regardless of scan interval, though linked)
         # It will check every frame or loop iteration to ensure responsiveness once scan updates

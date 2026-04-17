@@ -25,13 +25,15 @@ class AttentionApp(ctk.CTk):
         super().__init__()
 
         self.title("FocusPlay")
-        self.geometry("850x650")
-        self.configure(fg_color="#050505") # Deep black background
+        self.geometry("960x700")
+        self.minsize(860, 620)
+        self.configure(fg_color="#0B0E12")
 
         # Layout Grid
         self.grid_columnconfigure(0, weight=1) 
-        self.grid_rowconfigure(0, weight=1)  # Video area
-        self.grid_rowconfigure(1, weight=0)  # Control bar
+        self.grid_rowconfigure(0, weight=0)  # Header
+        self.grid_rowconfigure(1, weight=1)  # Video area
+        self.grid_rowconfigure(2, weight=0)  # Control bar
 
         # Threading & State
         self.stop_event = threading.Event()
@@ -42,10 +44,12 @@ class AttentionApp(ctk.CTk):
         self.current_image = None
         self.status_data = {
             "text": "STOPPED",
-            "color": "#555555",
+            "color": "gray",
             "progress": 0.0,
             "media": "IDLE",
-            "media_color": "#555555"
+            "media_color": "gray",
+            "gesture": "READY",
+            "gesture_color": "gray"
         }
 
         # UI Components
@@ -56,68 +60,140 @@ class AttentionApp(ctk.CTk):
         self.after(100, self.update_ui_loop)
 
     def setup_ui(self):
-        # 1. Video Display Area (Center)
-        self.video_frame = ctk.CTkFrame(self, fg_color="#000000", corner_radius=15, border_width=1, border_color="#1A1A1A")
-        self.video_frame.grid(row=0, column=0, sticky="nsew", padx=20, pady=(20, 0))
-        
-        self.video_label = ctk.CTkLabel(self.video_frame, text="Initializing Camera...", font=("Roboto Medium", 14), text_color="#333333")
+        # Header
+        self.header_frame = ctk.CTkFrame(self, fg_color="transparent")
+        self.header_frame.grid(row=0, column=0, sticky="ew", padx=20, pady=(16, 8))
+
+        self.title_label = ctk.CTkLabel(
+            self.header_frame,
+            text="FocusPlay",
+            font=("Segoe UI Semibold", 26),
+            text_color="#F5F7FA"
+        )
+        self.title_label.pack(side="left")
+
+        self.subtitle_label = ctk.CTkLabel(
+            self.header_frame,
+            text="Presence-aware playback and nod scrolling",
+            font=("Segoe UI", 12),
+            text_color="#8A93A2"
+        )
+        self.subtitle_label.pack(side="left", padx=(12, 0), pady=(8, 0))
+
+        self.hint_badge = ctk.CTkLabel(
+            self.header_frame,
+            text="NOD UP + DOWN = NEXT SHORT",
+            font=("Segoe UI Semibold", 10),
+            text_color="#B6C2D1",
+            fg_color="#141A22",
+            corner_radius=14,
+            padx=12,
+            pady=6
+        )
+        self.hint_badge.pack(side="right", pady=(4, 0))
+
+        # Video Display
+        self.video_frame = ctk.CTkFrame(
+            self,
+            fg_color="#05080D",
+            corner_radius=18,
+            border_width=1,
+            border_color="#1A2230"
+        )
+        self.video_frame.grid(row=1, column=0, sticky="nsew", padx=20, pady=8)
+
+        self.video_label = ctk.CTkLabel(
+            self.video_frame,
+            text="Initializing camera...",
+            font=("Segoe UI", 14),
+            text_color="#6F7A8A"
+        )
         self.video_label.pack(expand=True, fill="both", padx=2, pady=2)
 
-        # 2. Control Bar (Bottom)
-        self.control_bar = ctk.CTkFrame(self, fg_color="transparent")
-        self.control_bar.grid(row=1, column=0, sticky="ew", padx=30, pady=20)
-        self.control_bar.grid_columnconfigure(0, weight=1)
-        self.control_bar.grid_columnconfigure(4, weight=1)
-
-        # Status Badge
-        self.status_frame = ctk.CTkFrame(self.control_bar, fg_color="#111111", corner_radius=20, border_width=1, border_color="#222222")
-        self.status_frame.pack(side="left", padx=10)
-        
-        self.status_dot = ctk.CTkLabel(self.status_frame, text="●", font=("Arial", 18), text_color="#555555")
-        self.status_dot.pack(side="left", padx=(15, 5), pady=8)
-        
-        self.status_label = ctk.CTkLabel(self.status_frame, text="STOPPED", font=("Roboto Medium", 12), text_color="#888888")
-        self.status_label.pack(side="left", padx=(0, 15), pady=8)
-
-        # Media Badge
-        self.media_indicator = ctk.CTkLabel(self.control_bar, text="MEDIA: IDLE", font=("Roboto", 11, "bold"), text_color="#333333")
-        self.media_indicator.pack(side="left", padx=20)
-
-        # Spacer
-        # self.spacer = ctk.CTkLabel(self.control_bar, text="", width=50).pack(side="left")
-
-        # Action Buttons
-        self.btn_toggle = ctk.CTkButton(
-            self.control_bar, 
-            text="START MONITORING", 
-            font=("Roboto", 11, "bold"),
-            fg_color="#FFFFFF", 
-            text_color="black",
-            hover_color="#DDDDDD",
-            height=36,
+        # Control Bar
+        self.control_bar = ctk.CTkFrame(
+            self,
+            fg_color="#0E141D",
             corner_radius=18,
-            command=self.toggle_camera
+            border_width=1,
+            border_color="#1C2533"
         )
-        self.btn_toggle.pack(side="right", padx=10)
+        self.control_bar.grid(row=2, column=0, sticky="ew", padx=20, pady=(8, 18))
+
+        self.status_frame = ctk.CTkFrame(
+            self.control_bar,
+            fg_color="#111A24",
+            corner_radius=15,
+            border_width=1,
+            border_color="#1E2A3B"
+        )
+        self.status_frame.pack(side="left", padx=(14, 10), pady=12)
+
+        self.status_dot = ctk.CTkLabel(self.status_frame, text="●", font=("Segoe UI", 17), text_color="#5F6670")
+        self.status_dot.pack(side="left", padx=(12, 5), pady=6)
+
+        self.status_label = ctk.CTkLabel(
+            self.status_frame,
+            text="STOPPED",
+            font=("Segoe UI Semibold", 11),
+            text_color="#AAB4C3"
+        )
+        self.status_label.pack(side="left", padx=(0, 12), pady=6)
+
+        self.media_indicator = ctk.CTkLabel(
+            self.control_bar,
+            text="MEDIA: IDLE",
+            font=("Segoe UI Semibold", 11),
+            text_color="#7B8798"
+        )
+        self.media_indicator.pack(side="left", padx=10)
+
+        self.gesture_indicator = ctk.CTkLabel(
+            self.control_bar,
+            text="GESTURE: READY",
+            font=("Segoe UI Semibold", 11),
+            text_color="#7B8798"
+        )
+        self.gesture_indicator.pack(side="left", padx=10)
 
         self.btn_quit = ctk.CTkButton(
-            self.control_bar, 
-            text="EXIT", 
-            font=("Roboto", 11, "bold"),
-            fg_color="transparent", 
-            border_width=1, 
-            border_color="#333333",
-            text_color="#666666",
-            hover_color="#111111",
+            self.control_bar,
+            text="EXIT",
+            font=("Segoe UI Semibold", 11),
+            fg_color="transparent",
+            border_width=1,
+            border_color="#303A48",
+            text_color="#9AA6B6",
+            hover_color="#18202B",
             height=36,
-            width=80,
+            width=84,
             corner_radius=18,
             command=self.on_close
         )
-        self.btn_quit.pack(side="right", padx=0)
+        self.btn_quit.pack(side="right", padx=(0, 14), pady=12)
 
-        # Progress Line (Minimal)
-        self.detection_line = ctk.CTkProgressBar(self.video_frame, height=2, progress_color="#FFFFFF", fg_color="#111111", width=0)
+        self.btn_toggle = ctk.CTkButton(
+            self.control_bar,
+            text="START MONITORING",
+            font=("Segoe UI Semibold", 11),
+            fg_color="#DDE4EE",
+            text_color="#11151A",
+            hover_color="#C7D0DD",
+            height=36,
+            width=180,
+            corner_radius=18,
+            command=self.toggle_camera
+        )
+        self.btn_toggle.pack(side="right", padx=10, pady=12)
+
+        # Progress line
+        self.detection_line = ctk.CTkProgressBar(
+            self.video_frame,
+            height=3,
+            progress_color="#66D7FF",
+            fg_color="#141C28",
+            width=0
+        )
         self.detection_line.place(relx=0, rely=1, relwidth=1, anchor="sw")
         self.detection_line.set(0)
 
@@ -128,11 +204,11 @@ class AttentionApp(ctk.CTk):
         self.stop_event.clear()
         self.thread = threading.Thread(target=self.camera_task, daemon=True)
         self.thread.start()
-        self.btn_toggle.configure(text="Stop Camera")
+        self.btn_toggle.configure(text="STOP MONITORING")
 
     def stop_camera_thread(self):
         self.stop_event.set()
-        self.btn_toggle.configure(text="Stopping...")
+        self.btn_toggle.configure(text="STOPPING...")
         # We don't join() here to avoid freezing UI waiting for thread. 
         # UI loop will detect stop.
 
@@ -159,8 +235,12 @@ class AttentionApp(ctk.CTk):
         if not cap.isOpened():
             print("[Thread] Failed to open camera")
             with self.lock:
-                self.status_data["text"] = "Camera Error"
-                self.status_data["color"] = "red"
+                self.status_data.update({
+                    "text": "CAMERA ERROR",
+                    "color": "red",
+                    "gesture": "UNAVAILABLE",
+                    "gesture_color": "red"
+                })
             return
 
         # Load Cascade
@@ -170,9 +250,21 @@ class AttentionApp(ctk.CTk):
 
         # Logic Variables
         last_scan_time = 0
-        scan_interval = 1.0
+        # Faster scans are needed to reliably catch short head gestures.
+        scan_interval = 0.25
         is_user_present = False
         last_faces = []
+
+        # Nod gesture (up then down) to trigger scroll.
+        baseline_face_y = None
+        nod_state = "idle"
+        nod_start_time = 0.0
+        nod_cooldown_until = 0.0
+        NOD_UP_DELTA = 12
+        NOD_DOWN_DELTA = 16
+        NOD_TIMEOUT = 1.0
+        NOD_COOLDOWN = 1.2
+        SCROLL_AMOUNT = 900
         
         last_seen_time = time.time()
         ABSENT_THRESHOLD = 2.5
@@ -199,6 +291,40 @@ class AttentionApp(ctk.CTk):
                 
                 if len(last_faces) > 0:
                     last_seen_time = current_time
+
+                    # Use the largest detected face for gesture tracking stability.
+                    fx, fy, fw, fh = max(last_faces, key=lambda face: face[2] * face[3])
+                    face_center_y = fy + (fh / 2.0)
+
+                    if baseline_face_y is None:
+                        baseline_face_y = face_center_y
+
+                    if nod_state == "idle":
+                        baseline_face_y = (baseline_face_y * 0.9) + (face_center_y * 0.1)
+                        if current_time >= nod_cooldown_until and face_center_y < baseline_face_y - NOD_UP_DELTA:
+                            nod_state = "up_detected"
+                            nod_start_time = current_time
+                            with self.lock:
+                                self.status_data.update({"gesture": "NOD START", "gesture_color": "orange"})
+                    elif nod_state == "up_detected":
+                        if current_time - nod_start_time > NOD_TIMEOUT:
+                            nod_state = "idle"
+                            with self.lock:
+                                self.status_data.update({"gesture": "READY", "gesture_color": "gray"})
+                        elif face_center_y > baseline_face_y + NOD_DOWN_DELTA:
+                            try:
+                                pyautogui.scroll(-SCROLL_AMOUNT)
+                                print("[GESTURE] Nod detected -> scroll down")
+                                with self.lock:
+                                    self.status_data.update({"gesture": "SCROLLED", "gesture_color": "green"})
+                            except Exception as e:
+                                print(f"[ERROR] Failed to scroll: {e}")
+                                with self.lock:
+                                    self.status_data.update({"gesture": "FAILED", "gesture_color": "red"})
+                            nod_state = "idle"
+                            nod_cooldown_until = current_time + NOD_COOLDOWN
+                            baseline_face_y = face_center_y
+
                     if not is_user_present:
                         is_user_present = True
                         with self.lock:
@@ -210,12 +336,18 @@ class AttentionApp(ctk.CTk):
                             media_state = 'playing'
                             with self.lock:
                                 self.status_data.update({"media": "PLAYING", "media_color": "green"})
-                        except: pass
-                else:
-                    if is_user_present:
-                        is_user_present = False
-                        with self.lock:
-                            self.status_data.update({"text": "Checking...", "color": "orange", "progress": 0.5})
+                        except Exception as e:
+                            print(f"[ERROR] Failed to resume media: {e}")
+                elif is_user_present:
+                    is_user_present = False
+                    with self.lock:
+                        self.status_data.update({
+                            "text": "CHECKING...",
+                            "color": "orange",
+                            "progress": 0.5,
+                            "gesture": "TRACK LOST",
+                            "gesture_color": "orange"
+                        })
 
             # Media Check
             if media_state == 'playing' and (time.time() - last_seen_time > ABSENT_THRESHOLD):
@@ -252,10 +384,24 @@ class AttentionApp(ctk.CTk):
         print("[Thread] Releasing Camera...")
         cap.release()
         with self.lock:
-            self.status_data["text"] = "STOPPED"
-            self.status_data["color"] = "gray"
+            self.status_data.update({
+                "text": "STOPPED",
+                "color": "gray",
+                "media": "IDLE",
+                "media_color": "gray",
+                "gesture": "READY",
+                "gesture_color": "gray",
+                "progress": 0.0
+            })
 
     def update_ui_loop(self):
+        def map_status_color(value, default_color):
+            value = value.lower()
+            for keyword, color in (("green", "#2EE59D"), ("red", "#FF5A6A"), ("orange", "#FFB347")):
+                if keyword in value:
+                    return color
+            return default_color
+
         # 1. Update Image
         with self.lock:
             if self.current_image:
@@ -268,12 +414,8 @@ class AttentionApp(ctk.CTk):
             # 2. Update Text & Status
             d = self.status_data
             
-            # Update Status Dot Color
-            dot_color = "#555555"
-            if "green" in d['color']: dot_color = "#00E676" # Bright Green
-            elif "red" in d['color']: dot_color = "#FF1744" # Bright Red
-            elif "orange" in d['color']: dot_color = "#FF9100" # Orange
-            
+            # Update status badge
+            dot_color = map_status_color(d['color'], "#5F6670")
             self.status_dot.configure(text_color=dot_color)
             self.status_label.configure(text=d['text'])
             
@@ -282,21 +424,38 @@ class AttentionApp(ctk.CTk):
             
             # Update Media Badge
             self.media_indicator.configure(text=f"MEDIA: {d['media']}")
-            # Optional: dynamic media color text
-            media_color = "#333333"
-            if "green" in d['media_color']: media_color = "#00E676"
-            elif "red" in d['media_color']: media_color = "#FF1744"
+            media_color = map_status_color(d['media_color'], "#7B8798")
             self.media_indicator.configure(text_color=media_color)
+
+            # Update Gesture Badge
+            self.gesture_indicator.configure(text=f"GESTURE: {d['gesture']}")
+            gesture_color = map_status_color(d['gesture_color'], "#7B8798")
+            self.gesture_indicator.configure(text_color=gesture_color)
 
         # 3. Check Thread State
         if self.thread and not self.thread.is_alive():
-            self.btn_toggle.configure(text="START MONITORING", fg_color="#FFFFFF")
+            self.btn_toggle.configure(
+                text="START MONITORING",
+                fg_color="#DDE4EE",
+                text_color="#11151A",
+                hover_color="#C7D0DD"
+            )
         else:
              # Check if running to update button text
              if self.stop_event.is_set():
-                 self.btn_toggle.configure(text="STOPPING...", fg_color="#555555")
+                 self.btn_toggle.configure(
+                    text="STOPPING...",
+                    fg_color="#556074",
+                    text_color="#F5F7FA",
+                    hover_color="#556074"
+                 )
              elif self.thread and self.thread.is_alive():
-                 self.btn_toggle.configure(text="STOP MONITORING", fg_color="#FF1744")
+                 self.btn_toggle.configure(
+                    text="STOP MONITORING",
+                    fg_color="#FF5A6A",
+                    text_color="#F5F7FA",
+                    hover_color="#E74A5B"
+                 )
         
         self.after(30, self.update_ui_loop)
 
